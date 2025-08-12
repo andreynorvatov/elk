@@ -1,0 +1,51 @@
+services:
+
+  elasticsearch:
+    image: elasticsearch:9.1.1
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+      - xpack.security.enabled=false
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    ports:
+      - "9200:9200"
+      - "9300:9300" 
+    networks:
+      - elk_network
+
+  logstash:
+    image: logstash:9.1.1
+    container_name: logstash
+    volumes:
+      - ./logstash.conf:/usr/share/logstash/pipeline/logstash.conf
+      - C:/GIT_PROJECTS/elk/test_logs_data/LT-SED-APP-01/logs/log:/usr/share/logstash/LT-SED-APP-01_logs
+      - C:/GIT_PROJECTS/elk/test_logs_data/LT-SED-APP-02/logs/log:/usr/share/logstash/LT-SED-APP-02_logs
+      - C:/GIT_PROJECTS/elk/test_logs_data/LT-SED-IIS-01/log:/usr/share/logstash/LT-SED-IIS-01_logs
+      - C:/GIT_PROJECTS/elk/test_logs_data/LT-SED-BGS-01/logs/log:/usr/share/logstash/LT-SED-BGS-01_logs
+      # - C:/GIT_PROJECTS/elk/test_logs_data:/usr/share/logstash/app1_logs
+    ports:
+      - "5044:5044"
+    networks:
+      - elk_network
+    depends_on:
+      - elasticsearch
+
+  kibana:
+    image: kibana:9.1.1
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    networks:
+      - elk_network
+    depends_on:
+      - elasticsearch
+
+volumes:
+  es_data:
+
+networks:
+  elk_network:
